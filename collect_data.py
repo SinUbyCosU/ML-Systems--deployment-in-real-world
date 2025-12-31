@@ -39,5 +39,40 @@ def collect_images_from_camera(class_name, count=50, interval=0.5):
             
         else:
             border_color=(255,255,0)
+        # Draw UI
+        cv2.putText(frame, f"Status: {status_text}", (10, 30), 
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, border_color, 2)
+        cv2.putText(frame, f"Collected: {saved}/{count}", (10, 60), 
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+        
+        # colored border to indicate state
+        frame = cv2.copyMakeBorder(frame, 10, 10, 10, 10, cv2.BORDER_CONSTANT, value=border_color)
 
+        cv2.imshow('Auto Data Collector', frame)
+        
+        # 3. Save
+        if ready_to_capture and is_usable:
+            filename = f"{save_dir}/{int(time.time()*1000)}.jpg"
+            cv2.imwrite(filename, frame)
+            saved += 1
+            last_save_time = current_time
+            print(f"[{saved}/{count}] Saved {filename}")
+
+        key = cv2.waitKey(1)
+        if key == ord('q'):
+            break
+
+    cap.release()
+    cv2.destroyAllWindows()
+    print(f"Finished collecting {saved} images for {class_name}!")
+
+if __name__ == "__main__":
+    # Settings: 50 images per class, 1 photo every 0.5 seconds
+    collect_images_automated("class_a", count=50, interval=0.5) 
+    
+    # Pause between classes so you can switch objects
+    
+    time.sleep(2) 
+    
+    collect_images_automated("class_b", count=50, interval=0.5)
     
